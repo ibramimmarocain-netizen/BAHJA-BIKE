@@ -1,0 +1,13 @@
+BAHJA BIKE v24.1 — Netlify Functions-ready package
+
+Packaging-only changes:
+- The existing app UI, route.json, GPX, photos, audio and application logic are preserved.
+- Static website assets are now in public/ so function source is not exposed as public website content.
+- The server-side routing proxy remains at netlify/functions/bike-directions.js.
+- netlify.toml publishes public/ and configures netlify/functions.
+
+IMPORTANT: A manual file drop from the existing site's Preview/Deploys interface does not run the build step needed to package Netlify Functions. Do not use the old manual ZIP drop expecting the function to become active.
+
+Recommended deployment: push/upload this repository to GitHub, connect that repository to Netlify (Import an existing project), set Base directory blank, Build command blank, Publish directory public, Functions directory netlify/functions, and deploy through the Git-connected build pipeline.
+
+Set HEIGIT_API_KEY as a Netlify secret with Functions scope and a Production/Live value. Never put the key in public files. Keep the original v24 ZIP as a backup.
