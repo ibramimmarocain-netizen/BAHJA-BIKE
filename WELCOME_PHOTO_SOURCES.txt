@@ -1,0 +1,26 @@
+BAHJA BIKE — WELCOME SLIDESHOW PHOTO SOURCES
+=============================================
+
+The slideshow retains the eight agreed landmark photographs and adds the five earlier photographs plus the three new landmark photographs supplied directly by the user. The supplied photographs are bundled locally and are available offline.
+
+Eight landmark slides (existing project configuration):
+1. Bahia Palace courtyard — remote Wikimedia image source.
+2. Koutoubia Mosque — bundled project asset: hero-koutoubia-bahja.jpeg.
+3. Jemaa el-Fna — remote image source.
+4. Bab Agnaou — remote image source.
+5. Saadian Tombs — local user-supplied photograph: ./welcome-photos/saadian-tombs-user.jpeg.
+6. El Badi Palace — local user-supplied photograph: ./welcome-photos/el-badi-palace-user.jpeg.
+7. Koutoubia Gardens — local user-supplied photograph: ./welcome-photos/koutoubia-gardens-user.jpeg.
+8. Moulay El Yazid Mosque — remote Wikimedia image source.
+
+Eight user-supplied photographs bundled in ./welcome-photos/:
+9. Traditional Marrakech medina archway.
+10. Red-walled Marrakech medina alley.
+11. Jemaa el-Fna at sunset.
+12. Garden pavilion and landscaped grounds.
+13. BAHJA BIKE cycling view toward Koutoubia.
+
+Timing: slide index is derived from welcomePlayer.currentTime / welcomePlayer.duration.
+The slideshow begins on the START action and ends when the welcome audio ends.
+
+Note: user-supplied photographs are local/offline. The original eight remote landmark images still require internet access unless replaced with licensed local image files.

@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10271c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="BAHJA BIKE - GPS et guide audio de Marrakech">
+<link rel="manifest" href="manifest.webmanifest">
+<title>BAHJA BIKE — Marrakech</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--green:#12643d;--green2:#0b482d;--red:#d92332;--gold:#d9a84e;--cream:#fffaf0;--ink:#1b2b23;--muted:#718078;--line:#e9e1d2;--shadow:0 12px 32px #183d2a12}
+*{box-sizing:border-box}html,body{min-height:100%;background:#10271c}html{background:#10271c}body{position:relative;isolation:isolate;margin:0;background:transparent;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);padding-bottom:0;min-height:100dvh;min-height:100vh}body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#10271c18 0%,#10271c25 100%),url("./jemaa-elfna-home-sides.webp") center center/cover no-repeat}body:not(.home-screen)::before{display:none}body:not(.home-screen){background:#10271c}
+header{position:relative;overflow:hidden;background:linear-gradient(125deg,#0b482d,#12643d 62%,#1c7548);color:white;padding:20px 16px 18px;text-align:center;border-bottom:4px solid var(--gold)}header:before,header:after{content:"✦";position:absolute;color:#f0d28b;opacity:.35;font-size:42px;top:14px}header:before{left:7%}header:after{right:7%}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px}.brand img{width:58px;height:58px;object-fit:contain;border-radius:50%;background:transparent;border:0;display:block;filter:drop-shadow(0 3px 7px #001b10aa)}.logo{font-size:25px;font-weight:900;letter-spacing:.5px}.sub{font-size:11px;letter-spacing:1.5px;opacity:.9;margin-top:3px}
+main{max-width:760px;margin:auto;padding:14px}.panel{background:#fff;border:1px solid #eee6d8;border-radius:22px;padding:17px;margin:13px 0;box-shadow:var(--shadow)}
+.hero{width:100%;height:clamp(175px,34vw,260px);object-fit:cover;object-position:center 48%;display:block;border-radius:16px;margin:0 0 15px;border:1px solid #eee5d5}
+h1{font-size:23px;margin:5px 0 8px;text-align:center;color:var(--green2)}p{line-height:1.5}.intro{text-align:center;color:#66756c;font-size:14px;margin:0 0 16px}
+.languages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tour-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0 8px}.tour-choice{background:#fbfaf6;border:1px solid #e7ddca;border-radius:15px;padding:12px 6px;color:#254b35;min-height:92px}.tour-choice strong{display:block;font-size:20px;color:#12643d;margin:5px 0}.tour-choice small{font-size:11px;color:#718078}.tour-choice.active{background:#eaf4eb;border:2px solid #12643d;box-shadow:0 4px 14px #12643d20}.tour-heading{text-align:center;font-weight:850;color:#214a34;margin:16px 0 4px}.tour-note{text-align:center;font-size:11px;color:#718078;margin:0 0 8px}
+@media(max-width:420px){.tour-choices{gap:6px}.tour-choice{padding:10px 3px}.tour-choice strong{font-size:18px}}.languages button{font-size:13px;padding:11px 7px;border:1px solid var(--line);background:#fbfaf6;color:#385343}.languages button.active{background:#e8f4eb;outline:2px solid var(--green);border-color:transparent;color:var(--green2)}
+button,select{font:inherit;border:0;border-radius:13px;padding:12px;background:#edf2ed;color:#173c2b;font-weight:750;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.primary{display:block;width:100%;background:linear-gradient(110deg,#087a43,#00552f);color:white;font-size:18px;padding:16px;margin-top:13px;box-shadow:0 7px 18px #006b3c30}
+#welcome #start{margin-top:30px;min-height:72px;padding:22px 18px;font-size:22px;letter-spacing:.3px;box-shadow:0 10px 24px #006b3c45}.secondary{width:100%;background:#edf5ee;color:var(--green);margin-top:8px;border:1px solid #dce9dd}.home-btn{width:100%;background:#fff7e8;color:#75521a;margin:0 0 12px;border:1px solid #ecd9b4}
+.audio-box{background:linear-gradient(135deg,#fffaf0,#f7f4eb);border:1px solid #eadfc9;border-radius:16px;padding:13px;margin:13px 0}.audio-box audio{width:100%;height:40px}.audio-actions,.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.notice{padding:12px 13px;border-radius:14px;background:#edf5ee;color:#245239;font-size:13px;margin:10px 0;border:1px solid #dcebdd}.notice.warn{background:#fff3df;color:#79551c;border-color:#f0dfbd}.notice strong{display:block;margin-bottom:3px}.progress{height:9px;border-radius:20px;background:#e8eee9;overflow:hidden;margin-top:8px}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--gold));transition:width .3s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stat{background:#f3f7f2;border:1px solid #e4ece3;border-radius:14px;padding:10px 5px;text-align:center}.stat strong{display:block;font-size:17px;color:var(--green)}.stat span{font-size:10px;color:var(--muted)}
+#map{height:43vh;min-height:290px;border-radius:16px;z-index:1;border:1px solid #e7e1d5}.status{font-size:13px;color:#52655a;margin-top:9px}.small{font-size:12px;color:#617166;line-height:1.5}.gps-error{color:#9a3d25}.gps-ok{color:#155c3b}#mapPanel{display:none}#reception{display:none;text-align:center}#helpPanel{display:none}a{color:var(--green)}footer{text-align:center;padding:18px;font-size:11px;color:#6b766e}
+.section-kicker{text-align:center;color:#a5792d;text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:1.5px;margin:0 0 5px}.landmark-card{display:flex;align-items:center;gap:12px}.landmark-icon{width:46px;height:46px;flex:0 0 46px;border-radius:15px;background:#e9f3e9;color:var(--green);display:grid;place-items:center;font-size:24px}.landmark-meta{font-size:12px;color:#68766d;margin-top:3px}.pill{display:inline-block;border-radius:30px;padding:5px 9px;background:#f6edda;color:#805d21;font-size:11px;font-weight:800;margin-top:7px}
+@media(max-width:420px){.languages{grid-template-columns:repeat(2,1fr)}main{padding:10px}.panel{padding:14px}.brand img{width:50px;height:50px}.logo{font-size:22px}}
+.reception-logo{width:min(78vw,330px);aspect-ratio:1/1;height:auto;object-fit:contain;display:block;margin:10px auto 12px;background:transparent;filter:drop-shadow(0 8px 16px #001b1066)}
+.reception-title{font-size:25px;color:var(--green2);font-weight:900;text-align:center;margin:8px 0}
+.reception-copy{text-align:center;color:#66756c;line-height:1.65;margin:0 auto 16px;max-width:560px}
+.reception-audio{margin:16px 0}
+/* Keep welcome narration running invisibly: no visible audio player or seek/progress bar. */
+#reception .reception-audio{display:none!important}
+.launch-image-button{display:none;width:min(78vw,340px);margin:18px auto 0;padding:0;background:transparent;border:0;box-shadow:none;border-radius:50%}
+.launch-image-button img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain;border-radius:50%;background:transparent;filter:drop-shadow(0 8px 16px #001b1066)}
+.launch-label{display:none;text-align:center;color:var(--green2);font-size:25px;font-weight:950;letter-spacing:.5px;margin:9px 0 4px}
+.reception-note{text-align:center;color:#718078;font-size:13px;margin:12px 0}
+
+/* Full-screen welcome slideshow: image changes are driven by welcome audio time. */
+#reception{position:fixed;inset:0;z-index:1000;width:100%;height:100dvh;max-width:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#10271c;color:#fff;display:none;text-align:center}
+#welcomeSlideshow{position:absolute;inset:0;overflow:hidden;background:#14291e}
+.welcome-slide{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:0;transform:scale(1.035);transition:opacity 1.1s ease,transform 6s ease;display:block}
+.welcome-slide.active{opacity:1;transform:scale(1)}
+.welcome-slide-shade{position:absolute;inset:0;background:linear-gradient(180deg,#07170b66 0%,#07170b20 38%,#07170b99 100%)}
+.welcome-slide-caption{position:absolute;left:16px;right:16px;bottom:18px;color:#fff;font-size:12px;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 10px #000}
+.welcome-content{position:relative;z-index:2;min-height:100%;height:100%;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 24px);background:transparent}
+#reception .section-kicker,#reception .reception-title,#reception .reception-copy,#reception .reception-note,#reception .launch-label{color:#fff;text-shadow:0 2px 12px #000b}
+#reception .reception-title{font-size:clamp(25px,5vw,38px);margin:8px 0}
+#reception .reception-copy{max-width:600px;color:#fff}
+#reception .reception-audio{width:min(100%,560px);background:#fffefaed;color:#183d2a;box-shadow:0 10px 35px #0004}
+#reception .reception-audio .small{color:#53645a}
+#reception .reception-note{color:#fff}
+#reception .secondary{width:min(100%,320px);background:#ffffffeb;color:#17432d}
+#reception .launch-image-button{width:min(84vw,390px);margin:14px auto 0}
+#reception .launch-label{font-size:28px}
+@media(max-height:650px){.welcome-content{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 12px)}#reception .reception-audio{margin:8px 0;padding:9px}#reception .reception-copy{margin-bottom:7px}}
+
+
+/* BAHJA BIKE field-test navigation: full-screen map and landmark interlude. */
+#mapPanel{position:fixed;inset:0;z-index:100;display:none;max-width:none;width:100%;height:100dvh;margin:0;padding:0;overflow:hidden;background:#10271c;border:0;border-radius:0}
+#mapPanel>h1,#mapPanel>.audio-box,#mapPanel>.stats,#mapPanel>.progress,#mapPanel>#landmarkNotice,#mapPanel>#bahiaTestCard,#mapPanel>#jemaaTestCard,#mapPanel>#safetyNote,#mapPanel>#routeNote{display:none!important}
+#map{position:absolute;inset:0;width:100%;height:100dvh;min-height:100dvh;border:0;border-radius:0;z-index:1}
+#mapPanel>.home-btn{position:absolute;z-index:600;bottom:calc(env(safe-area-inset-bottom) + 12px);left:12px;width:auto;margin:0;box-shadow:0 3px 14px #0004}
+#gpsStatus{position:absolute;z-index:600;bottom:calc(env(safe-area-inset-bottom) + 66px);left:12px;right:12px;margin:0;padding:8px 12px;border-radius:12px;background:#fffF;color:#173c2b;box-shadow:0 3px 14px #0003}
+#mapPanel>.actions{position:absolute;z-index:600;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);width:46%;display:flex;gap:6px}
+#mapPanel>.actions button{margin:0;padding:10px 8px;box-shadow:0 3px 14px #0003}
+#navGuidance{position:absolute;z-index:650;top:calc(env(safe-area-inset-top) + 12px);left:12px;right:12px;min-height:88px;padding:14px 16px;border-radius:18px;background:#00645f;color:#fff;box-shadow:0 5px 20px #0004;display:flex;align-items:center;gap:14px;direction:inherit}
+#navArrow{font-size:34px;line-height:1;min-width:40px;text-align:center}
+#navMain{font-size:20px;font-weight:850;line-height:1.25}
+#navDistance{font-size:13px;opacity:.9;margin-top:5px}
+#startRealNav{position:absolute;z-index:660;top:calc(env(safe-area-inset-top) + 112px);left:12px;right:12px;width:calc(100% - 24px);padding:10px 14px;background:#fff;color:#07543d;border:2px solid #d9a84e;box-shadow:0 4px 16px #0004}
+#navGuidance.api-active{background:#07543d}
+#navGuidance.api-warning{background:#8a4d13}
+#mapPanel>#offRouteNotice{position:absolute;z-index:670;top:calc(env(safe-area-inset-top) + 210px);left:12px;right:12px;margin:0;padding:12px 14px;border-radius:14px;background:#fff2e8;color:#7c2d12;border:2px solid #d97706;box-shadow:0 4px 16px #0004;font-weight:800;line-height:1.4}
+#landmarkShowcase{position:fixed;inset:0;z-index:2000;background:#07150e;color:white;display:none;align-items:center;justify-content:center;overflow:hidden}
+#landmarkShowcase img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+#landmarkShade{position:absolute;inset:0;background:linear-gradient(180deg,#0007,transparent 28%,transparent 68%,#0009)}
+#landmarkCaption{position:absolute;left:18px;right:18px;bottom:calc(env(safe-area-inset-bottom) + 24px);text-align:center;font-size:clamp(22px,5vw,34px);font-weight:900;text-shadow:0 2px 12px #000}
+#landmarkSubcaption{display:block;font-size:14px;font-weight:600;margin-top:6px}
+#landmarkReplay{position:absolute;top:calc(env(safe-area-inset-top) + 12px);right:12px;z-index:3;background:#fff;color:#17432d;padding:10px 14px;border-radius:24px}
+#landmarkProgress{position:absolute;left:0;bottom:0;height:5px;background:#d9a84e;width:0;z-index:4}
+body.landmark-mode{overflow:hidden}
+@media(max-width:480px){#navMain{font-size:18px}#mapPanel>.actions{width:54%}}
+
+
+/* BAHJA BIKE premium emerald-and-gold home identity */
+body.home-screen{background:#062d22;color:#fff}
+body.home-screen::before{background:linear-gradient(180deg,#062d22a8 0%,#062d22d9 100%),url("./jemaa-elfna-home-sides.webp") center/cover fixed no-repeat}
+body.home-screen header{background:linear-gradient(135deg,#032d22,#07543d 55%,#0b6a48);border-bottom:3px solid #e4bd55;padding:15px 14px 13px}
+body.home-screen .brand img{width:68px;height:68px}
+body.home-screen .logo{font-size:clamp(25px,5vw,34px);color:#fff;text-shadow:0 2px 8px #001b10}
+body.home-screen .sub{color:#f3d77d;letter-spacing:2px}
+body.home-screen main{max-width:760px;padding:12px}
+body.home-screen #welcome.panel{background:linear-gradient(160deg,#064b39f5,#032c24f7);border:2px solid #d8b34f;border-radius:26px;padding:14px;box-shadow:0 14px 38px #00160f88;color:#fff}
+body.home-screen .hero{height:clamp(210px,48vw,340px);border:2px solid #e2bd59;border-radius:19px;object-fit:cover;box-shadow:0 7px 22px #00170e88}
+body.home-screen #welcome .section-kicker{color:#f4d56d;font-size:11px;letter-spacing:2px}
+body.home-screen #welcome h1{color:#fff;font-size:clamp(24px,5vw,32px);text-shadow:0 2px 8px #00180f}
+body.home-screen #welcome .intro{color:#e8f4ec}
+body.home-screen .languages{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.home-screen .languages button{background:linear-gradient(145deg,#0b6a50,#03402f);color:#fff;border:1px solid #d6b44f;border-radius:13px;font-weight:800;padding:11px 5px;box-shadow:0 3px 10px #001b1066}
+body.home-screen .languages button.active{background:linear-gradient(145deg,#f4d76d,#c79a31);color:#063526;outline:2px solid #fff3c2;border-color:#fff0b0}
+body.home-screen .tour-heading{color:#f5d978;font-size:18px;margin-top:19px}
+body.home-screen .tour-note{color:#e0eee5;font-size:12px}
+body.home-screen .tour-choices{gap:8px}
+body.home-screen .tour-choice{background:linear-gradient(150deg,#0b624a,#073b30);color:#fff;border:1.5px solid #d7b24e;border-radius:16px;min-height:105px;padding:10px 5px}
+body.home-screen .tour-choice span{font-size:12px;font-weight:800;color:#fff}
+body.home-screen .tour-choice strong{font-size:clamp(16px,3.6vw,21px);color:#f6d76f;margin:8px 0 5px}
+body.home-screen .tour-choice small{color:#e5eee8;font-size:10px}
+body.home-screen .tour-choice.active{background:linear-gradient(150deg,#e8c45a,#bd8d2c);border:2px solid #fff1ae;box-shadow:0 0 0 2px #0b694d,0 5px 18px #0005}
+body.home-screen .tour-choice.active span,body.home-screen .tour-choice.active strong,body.home-screen .tour-choice.active small{color:#073728}
+body.home-screen #start{background:linear-gradient(100deg,#0c8b4d,#045232);border:2px solid #f1d36a;border-radius:50px;color:#fff;font-size:clamp(19px,4.5vw,24px);font-weight:900;padding:18px 16px;box-shadow:0 7px 20px #00190f99,inset 0 1px 0 #ffffff55}
+body.home-screen #privacy{color:#dcece2;text-align:center;margin:14px 0 0}
+@media(max-width:380px){body.home-screen .languages{grid-template-columns:repeat(2,minmax(0,1fr))}.tour-choices{grid-template-columns:1fr}.tour-choice{min-height:76px}}
+
+</style>
+</head>
+<body class="home-screen">
+<header><div class="brand"><img src="./bahja-bike-logo.png" alt="BAHJA BIKE Marrakech"><div><div class="logo">BAHJA BIKE</div><div class="sub">MARRAKECH · AUDIO EXPERIENCE</div></div></div></header>
+<main>
+<section class="panel" id="welcome">
+<img class="hero" src="./bahja-bike-real-bicycle.webp" alt="دراجة BAHJA BIKE الزرقاء بسلتها المغربية التقليدية أمام معالم مراكش">
+<div class="section-kicker" id="homeKicker">Explore Marrakech by bike</div><h1 id="welcomeTitle">Bienvenue à Marrakech</h1>
+<p class="intro" id="welcomeText">Choisissez votre langue pour commencer votre découverte de la ville rouge.</p>
+<div class="languages" id="languages"></div>
+<div class="tour-heading" id="tourHeading">اختر مدة جولتك</div>
+<p class="tour-note" id="tourNote">المسار نفسه في الجولات الثلاث؛ تختلف مدة التوقف أمام المعالم.</p>
+<div class="tour-choices" id="tourChoices" role="group" aria-label="اختيار مدة الجولة">
+ <button class="tour-choice active" type="button" data-tour="tour1"><span>THE RED CITY EXPERIENCE</span><strong>09:00 – 12:00</strong><small>3 ساعات · جولة صباحية</small></button>
+ <button class="tour-choice" type="button" data-tour="tour2"><span>MARRAKECH DISCOVERY TOUR</span><strong>09:00 – 13:00</strong><small>4 ساعات · جولة صباحية</small></button>
+ <button class="tour-choice" type="button" data-tour="tour3"><span>THE MOROCCAN SOUL EXPERIENCE</span><strong>16:00 – 18:30</strong><small>ساعتان ونصف · جولة مسائية</small></button>
+</div>
+<button class="primary" id="start">▶ Commencer la visite</button>
+
+<p class="small" id="privacy">Votre position GPS est utilisée uniquement pour afficher votre position sur la carte pendant la visite.</p>
+</section>
+<section class="panel" id="reception">
+ <div id="welcomeSlideshow" aria-hidden="true">
+  <img id="welcomeSlideA" class="welcome-slide active" alt="">
+  <img id="welcomeSlideB" class="welcome-slide" alt="">
+  <div class="welcome-slide-shade"></div>
+  <div class="welcome-slide-caption" id="welcomeSlideCaption">Marrakech · Morocco</div>
+ </div>
+ <div class="welcome-content">
+ <div class="section-kicker" id="receptionKicker">WELCOME TO MARRAKECH</div>
+ <h1 class="reception-title" id="receptionTitle">Welcome to BAHJA BIKE</h1>
+ <p class="reception-copy" id="receptionCopy">Listen to your welcome message. Your journey begins right after.</p>
+ <div class="audio-box reception-audio">
+  <b id="welcomeAudioLabel">Welcome message</b>
+  <audio id="welcomePlayer" controls preload="metadata" src="./start-recording.mp3"></audio>
+  <div class="small" id="audioLanguageNote">Welcome narration · English audio currently available.</div>
+ </div>
+ <div class="reception-note" id="receptionNote">The journey button will appear after the welcome message ends.</div>
+ <button class="launch-image-button" id="launchTour" type="button" aria-label="لننطلق">
+  <img src="./bahja-bike-launch-emblem.png" alt="BAHJA BIKE Marrakech – انطلق في جولتك">
+ </button>
+ <div class="launch-label" id="launchLabel">لننطلق</div>
+ <button class="secondary" id="backToWelcome" type="button">← Back</button>
+ </div>
+</section>
+<section class="panel" id="mapPanel">
+<button class="home-btn" id="homeButton" type="button">⌂ Retour à l’accueil</button>
+<h1 id="mapTitle">Votre parcours</h1>
+<div class="audio-box"><b id="tourAudioLabel">Welcome audio · replay anytime</b><audio id="tourPlayer" controls preload="none" src="./start-recording.mp3"></audio><div class="audio-actions"><button class="secondary" id="replayAudio">↻ Replay welcome</button><button class="secondary" id="pauseAudio">Ⅱ Pause audio</button></div></div>
+<div class="stats"><div class="stat"><strong id="distanceDone">0.00 km</strong><span id="distanceLabel">Distance covered</span></div><div class="stat"><strong id="distanceLeft">8.42 km</strong><span id="remainingLabel">Remaining (approx.)</span></div><div class="stat"><strong id="waypointCount">0 / 28</strong><span id="stopsLabel">Route progress</span></div></div>
+<div class="progress"><div id="progressFill"></div></div>
+<div class="notice" id="landmarkNotice">Your nearest route point will appear here when GPS is available.</div>
+<div class="audio-box" id="bahiaTestCard">
+ <div class="landmark-card"><div class="landmark-icon">🏛️</div><div><b id="bahiaTitle">قصر الباهية · Palais de la Bahia</b><div class="landmark-meta" id="bahiaSub">اختبار التعليق التلقائي · نطاق GPS ‏45 متراً</div><span class="pill" id="bahiaState">بانتظار الوصول إلى القصر</span></div></div>
+ <div class="small" id="bahiaAudioHint" style="margin-top:10px">سيبدأ التسجيل تلقائياً عند دخول نطاق 45 متراً. يلزم إضافة ملف تسجيل القصر باللغة المختارة أولاً.</div>
+ <div class="audio-actions"><button class="secondary" id="replayLandmark" type="button" disabled>↻ إعادة الاستماع</button><button class="secondary" id="testGeofence" type="button">اختبار تجريبي</button></div>
+</div>
+<div class="audio-box" id="jemaaTestCard">
+ <div class="landmark-card"><div class="landmark-icon">🌙</div><div><b id="jemaaTitle">Jemaa el-Fna Square · ساحة جامع الفناء</b><div class="landmark-meta" id="jemaaSub">Automatic audio guide · shared GPS zone · 55 metres</div><span class="pill" id="jemaaState">Waiting for Jemaa el-Fna</span></div></div>
+ <div class="small" id="jemaaAudioHint" style="margin-top:10px">English square commentary is ready. It will play automatically when GPS confirms arrival within 55 metres.</div>
+ <div class="audio-actions"><button class="secondary" id="replayJemaa" type="button">↻ Replay Jemaa el-Fna audio</button><button class="secondary" id="testJemaa" type="button">Simulate Jemaa GPS test</button></div>
+</div>
+<div class="notice warn" id="offRouteNotice" style="display:none">You may be away from the planned route. Please stop safely and check the map.</div>
+<div id="navGuidance" aria-live="assertive"><div id="navArrow">↑</div><div><div id="navMain">اتبع المسار إلى الأمام</div><div id="navDistance">يتم تجهيز تعليمات الطريق…</div></div></div>
+<button id="startRealNav" type="button">🧭 تشغيل الملاحة بالدراجة</button>
+<div id="map"></div>
+<div class="status" id="gpsStatus">GPS : en attente de votre autorisation…</div>
+<div class="small" id="safetyNote">For your safety, stop your bicycle before using the phone. GPS accuracy may vary.</div>
+<div class="actions">
+<button class="secondary" id="locate">◎ Ma position</button>
+<button class="secondary" id="recenter">⌖ Recentrer</button>
+</div>
+<p class="small" id="routeNote">Le tracé officiel de 8,42 km sera chargé dans cette carte dès que le fichier GPX validé sera intégré.</p>
+</section>
+<section class="panel" id="helpPanel" style="display:none">
+<h1 id="helpTitle">Besoin d'aide ?</h1>
+<a class="primary" style="text-align:center;text-decoration:none;border-radius:12px" href="https://wa.me/212678365032" target="_blank" rel="noopener">WhatsApp · 0678 365 032</a>
+</section>
+</main>
+<div id="landmarkShowcase" aria-live="polite"><img id="landmarkImage" alt="Bahia Palace and Bahia Souk"><div id="landmarkShade"></div><button id="landmarkReplay" type="button">↻ إعادة الاستماع</button><div id="landmarkCaption">قصر الباهية<span id="landmarkSubcaption">اكتشف روعة العمارة المغربية</span></div><div id="landmarkProgress"></div></div>
+<footer>BAHJA BIKE · Smart Mobility Technologies · Marrakech</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const T={
+fr:{name:"Français",welcome:"Bienvenue à Marrakech",intro:"Choisissez votre langue pour commencer votre découverte de la ville rouge.",start:"▶ Commencer la visite",map:"Votre parcours",gps:"GPS : recherche de votre position…",gpsDenied:"Position indisponible. Vérifiez les autorisations GPS.",gpsSearching:"Recherche de votre position GPS…",gpsTimeout:"La localisation prend trop de temps. Vérifiez le GPS et réessayez.",gpsPermission:"Autorisez la localisation pour ce site dans les paramètres Android du navigateur.",gpsUnavailable:"Le service de localisation est indisponible sur cet appareil.",route:"Parcours chargé · suivez la ligne sur la carte et consultez les points de passage.",locate:"◎ Ma position",recenter:"⌖ Recentrer",help:"Besoin d'aide ?",privacy:"Votre position GPS est utilisée uniquement pour afficher votre position sur la carte pendant la visite.",home:"⌂ Retour à l’accueil",bahiaWaiting:"En attente · Palais de la Bahia",bahiaNear:"Vous êtes arrivé au Palais de la Bahia",bahiaMissing:"Le fichier audio de ce monument n’est pas encore installé. Ajoutez le MP3 français pour tester la lecture automatique.",bahiaPlaying:"Lecture du commentaire du Palais de la Bahia",bahiaReplay:"↻ Réécouter le monument",test:"Test GPS simulé"},
+en:{name:"English",welcome:"Welcome to Marrakech",intro:"Choose your language and discover the Red City.",start:"▶ Start your tour",map:"Your route",gps:"GPS: locating you…",gpsDenied:"Location unavailable. Please check GPS permissions.",gpsSearching:"Finding your GPS location…",gpsTimeout:"Location is taking too long. Check GPS and try again.",gpsPermission:"Allow location access for this website in your Android browser settings.",gpsUnavailable:"Location services are unavailable on this device.",route:"Route loaded · follow the line on the map and check the route points along the way.",locate:"◎ My location",recenter:"⌖ Recenter",help:"Need help?",privacy:"Your GPS position is used to show your location on the map during the tour.",home:"⌂ Back to home",bahiaWaiting:"Waiting · Bahia Palace",bahiaNear:"You have arrived at Bahia Palace",bahiaMissing:"The audio file for this landmark is not installed yet. Add the English MP3 to test automatic playback.",bahiaPlaying:"Playing the Bahia Palace commentary",bahiaReplay:"↻ Replay landmark audio",test:"Simulate GPS test"},
+es:{name:"Español",welcome:"Bienvenido a Marrakech",intro:"Elige tu idioma y descubre la Ciudad Roja.",start:"▶ Comenzar la visita",map:"Tu recorrido",gps:"GPS: buscando tu ubicación…",gpsDenied:"Ubicación no disponible. Comprueba los permisos GPS.",gpsSearching:"Buscando tu ubicación GPS…",gpsTimeout:"La ubicación tarda demasiado. Comprueba el GPS e inténtalo de nuevo.",gpsPermission:"Permite el acceso a la ubicación para este sitio en los ajustes del navegador Android.",gpsUnavailable:"El servicio de ubicación no está disponible.",route:"Ruta cargada · sigue la línea del mapa y consulta los puntos del recorrido.",locate:"◎ Mi ubicación",recenter:"⌖ Centrar",help:"¿Necesitas ayuda?",privacy:"Tu GPS se utiliza para mostrar tu posición en el mapa durante la visita.",home:"⌂ Volver al inicio",bahiaWaiting:"Esperando · Palacio de la Bahía",bahiaNear:"Has llegado al Palacio de la Bahía",bahiaMissing:"Aún no se ha instalado el audio de este lugar. Añade el MP3 en español para probar la reproducción automática.",bahiaPlaying:"Reproduciendo el comentario del palacio",bahiaReplay:"↻ Repetir audio del lugar",test:"Simular prueba GPS"},
+nl:{name:"Nederlands",welcome:"Welkom in Marrakech",intro:"Kies je taal en ontdek de Rode Stad.",start:"▶ Start je tour",map:"Je route",gps:"GPS: locatie zoeken…",gpsDenied:"Locatie niet beschikbaar. Controleer de GPS-toestemming.",gpsSearching:"GPS-locatie zoeken…",gpsTimeout:"Locatie duurt te lang. Controleer GPS en probeer opnieuw.",gpsPermission:"Sta locatietoegang voor deze website toe in de Android-browserinstellingen.",gpsUnavailable:"Locatieservices zijn niet beschikbaar.",route:"Route geladen · volg de lijn op de kaart en bekijk de routepunten.",locate:"◎ Mijn locatie",recenter:"⌖ Opnieuw centreren",help:"Hulp nodig?",privacy:"Je GPS-locatie wordt gebruikt om je positie tijdens de tour op de kaart te tonen.",home:"⌂ Terug naar startpagina",bahiaWaiting:"Wachten · Bahia-paleis",bahiaNear:"Je bent aangekomen bij het Bahia-paleis",bahiaMissing:"Het audiobestand voor deze bezienswaardigheid is nog niet geïnstalleerd. Voeg de Nederlandse MP3 toe.",bahiaPlaying:"Commentaar bij het Bahia-paleis wordt afgespeeld",bahiaReplay:"↻ Audio opnieuw afspelen",test:"GPS-test simuleren"},
+it:{name:"Italiano",welcome:"Benvenuto a Marrakech",intro:"Scegli la lingua e scopri la Città Rossa.",start:"▶ Inizia il tour",map:"Il tuo percorso",gps:"GPS: ricerca della posizione…",gpsDenied:"Posizione non disponibile. Controlla i permessi GPS.",gpsSearching:"Ricerca della posizione GPS…",gpsTimeout:"La posizione richiede troppo tempo. Controlla il GPS e riprova.",gpsPermission:"Consenti l’accesso alla posizione per questo sito nelle impostazioni del browser Android.",gpsUnavailable:"Il servizio di localizzazione non è disponibile.",route:"Percorso caricato · segui la linea sulla mappa e consulta i punti del tragitto.",locate:"◎ La mia posizione",recenter:"⌖ Ricentra",help:"Hai bisogno di aiuto?",privacy:"Il GPS serve a mostrare la tua posizione sulla mappa durante il tour.",home:"⌂ Torna alla pagina iniziale",bahiaWaiting:"In attesa · Palazzo Bahia",bahiaNear:"Sei arrivato al Palazzo Bahia",bahiaMissing:"L’audio di questo luogo non è ancora installato. Aggiungi il file MP3 in italiano.",bahiaPlaying:"Riproduzione del commento al Palazzo Bahia",bahiaReplay:"↻ Riascolta l’audio",test:"Simula test GPS"},
+ar:{name:"العربية",welcome:"مرحباً بك في مراكش",intro:"اختر لغتك وانطلق لاكتشاف المدينة الحمراء.",start:"▶ ابدأ جولتك",map:"مسارك السياحي",gps:"GPS: جارٍ تحديد موقعك…",gpsDenied:"تعذر تحديد الموقع. تحقق من صلاحيات GPS.",gpsSearching:"جارٍ البحث عن موقعك عبر GPS…",gpsTimeout:"استغرق تحديد الموقع وقتاً طويلاً. تحقق من GPS وحاول مجدداً.",gpsPermission:"اسمح لهذا الموقع بالوصول إلى موقعك من إعدادات متصفح Android.",gpsUnavailable:"خدمة تحديد الموقع غير متاحة على هذا الجهاز.",route:"تم تحميل المسار · اتبع الخط على الخريطة واطّلع على نقاط المرور.",locate:"◎ موقعي",recenter:"⌖ إعادة التمركز",help:"هل تحتاج إلى المساعدة؟",privacy:"يُستخدم GPS لإظهار موقعك على الخريطة أثناء الجولة.",home:"⌂ العودة إلى الصفحة الرئيسية",bahiaWaiting:"بانتظار الوصول إلى قصر الباهية",bahiaNear:"لقد وصلت إلى قصر الباهية",bahiaMissing:"لم نضف تسجيل القصر بعد. أرسل ملف MP3 العربي أو التسجيل باللغة المختارة لاختبار التشغيل التلقائي.",bahiaPlaying:"جارٍ تشغيل التعليق الصوتي لقصر الباهية",bahiaReplay:"↻ إعادة الاستماع إلى القصر",test:"اختبار تجريبي"}
+};
+let lang=localStorage.getItem("bahjaLang")||"fr",map=null,marker=null,watchId=null,lastPos=null,routeData=null,lastProgress=0;
+const TOUR_COPY={
+fr:{heading:"Choisissez votre expérience",note:"Application de guidage touristique · choisissez le parcours à suivre.",names:["The Red City Experience","Marrakech Discovery Tour","The Moroccan Soul Experience"],durations:["09:00 – 12:00","09:00 – 13:00","16:00 – 18:30"],minutes:["3 heures · matin","4 heures · matin","2 h 30 · après-midi"]},
+en:{heading:"Choose your experience",note:"Tour navigation only · select the ride you are about to follow.",names:["The Red City Experience","Marrakech Discovery Tour","The Moroccan Soul Experience"],durations:["09:00 – 12:00","09:00 – 13:00","16:00 – 18:30"],minutes:["3 hours · morning","4 hours · morning","2.5 hours · afternoon"]},
+es:{heading:"Elige tu experiencia",note:"Aplicación de orientación turística · elige la ruta que vas a seguir.",names:["The Red City Experience","Marrakech Discovery Tour","The Moroccan Soul Experience"],durations:["09:00 – 12:00","09:00 – 13:00","16:00 – 18:30"],minutes:["3 horas · mañana","4 horas · mañana","2,5 horas · tarde"]},
+nl:{heading:"Kies je ervaring",note:"Toernavigatie-app · kies de rit die je gaat volgen.",names:["The Red City Experience","Marrakech Discovery Tour","The Moroccan Soul Experience"],durations:["09:00 – 12:00","09:00 – 13:00","16:00 – 18:30"],minutes:["3 uur · ochtend","4 uur · ochtend","2,5 uur · middag"]},
+it:{heading:"Scegli la tua esperienza",note:"App di navigazione turistica · scegli il tour da seguire.",names:["The Red City Experience","Marrakech Discovery Tour","The Moroccan Soul Experience"],durations:["09:00 – 12:00","09:00 – 13:00","16:00 – 18:30"],minutes:["3 ore · mattina","4 ore · mattina","2,5 ore · pomeriggio"]},
+ar:{heading:"اختر جولتك السياحية",note:"تطبيق للتوجيه والملاحة السياحية فقط · اختر الجولة التي ستتبع مسارها.",names:["The Red City Experience","Marrakech Discovery Tour","The Moroccan Soul Experience"],durations:["09:00 – 12:00","09:00 – 13:00","16:00 – 18:30"],minutes:["3 ساعات · صباحاً","4 ساعات · صباحاً","ساعتان ونصف · مساءً"]}
+};
+const TOUR_OPTIONS={tour1:{minutes:180,label:"3 ساعات"},tour2:{minutes:240,label:"4 ساعات"},tour3:{minutes:150,label:"ساعتان ونصف"}};
+let selectedTour=localStorage.getItem("bahjaTour")||"tour1";
+function selectTour(id){if(!TOUR_OPTIONS[id])return;selectedTour=id;try{localStorage.setItem("bahjaTour",id)}catch(e){}document.querySelectorAll(".tour-choice").forEach(b=>b.classList.toggle("active",b.dataset.tour===id));}
+document.querySelectorAll(".tour-choice").forEach(b=>b.addEventListener("click",()=>selectTour(b.dataset.tour)));selectTour(selectedTour);
+const $=id=>document.getElementById(id);
+
+// Keep the display awake during the welcome narration and the active bicycle tour.
+let screenWakeLock=null,keepScreenAwake=false;
+async function requestScreenWakeLock(){
+  if(!keepScreenAwake || document.visibilityState!=="visible" || !("wakeLock" in navigator))return;
+  try{
+    if(screenWakeLock && !screenWakeLock.released)return;
+    screenWakeLock=await navigator.wakeLock.request("screen");
+    screenWakeLock.addEventListener("release",()=>{screenWakeLock=null;});
+  }catch(err){console.warn("BAHJA BIKE could not keep the screen awake:",err);}
+}
+function enableScreenWakeLock(){
+  keepScreenAwake=true;
+  requestScreenWakeLock();
+}
+async function disableScreenWakeLock(){
+  keepScreenAwake=false;
+  if(screenWakeLock){
+    const lock=screenWakeLock;screenWakeLock=null;
+    try{await lock.release();}catch(err){console.warn("Wake Lock release failed:",err);}
+  }
+}
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible")requestScreenWakeLock();
+});
+
+function choose(l){lang=l;try{localStorage.setItem("bahjaLang",l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";document.querySelectorAll(".languages button").forEach(b=>b.classList.toggle("active",b.dataset.lang===l));const x=T[l];const welcomeSrc=(l==="ar"?"./start-recording-ar.mp3":"./start-recording.mp3");const welcomePlayer=$("welcomePlayer");if(welcomePlayer.getAttribute("src")!==welcomeSrc){welcomePlayer.pause();welcomePlayer.setAttribute("src",welcomeSrc);welcomePlayer.load();}$("welcomeTitle").textContent=x.welcome;$("welcomeText").textContent=x.intro;$("start").textContent=x.start;$("mapTitle").textContent=x.map;$("gpsStatus").textContent=x.gps;$("routeNote").textContent=x.route;$("locate").textContent=x.locate;$("recenter").textContent=x.recenter;$("helpTitle").textContent=x.help;$("privacy").textContent=x.privacy;$("homeButton").textContent=x.home;
+ const tc=TOUR_COPY[l];$("tourHeading").textContent=tc.heading;$("tourNote").textContent=tc.note;$("tourChoices").setAttribute("aria-label",tc.heading);document.querySelectorAll(".tour-choice").forEach((b,i)=>{b.querySelector("span").textContent=tc.names[i];b.querySelector("strong").textContent=tc.durations[i];b.querySelector("small").textContent=tc.minutes[i];});
+ $("homeKicker").textContent=({fr:"Explorez Marrakech à vélo",en:"Explore Marrakech by bike",es:"Descubre Marrakech en bicicleta",nl:"Ontdek Marrakech op de fiets",it:"Scopri Marrakech in bicicletta",ar:"اكتشف مراكش بالدراجة"})[l];
+ $("privacy").textContent=({fr:"Votre position GPS sert à afficher votre position sur la carte pendant la visite.",en:"GPS is used to show your position on the map during the tour.",es:"El GPS se utiliza para mostrar tu posición en el mapa durante la visita.",nl:"GPS toont je positie op de kaart tijdens de tour.",it:"Il GPS mostra la tua posizione sulla mappa durante il tour.",ar:"يُستخدم GPS لإظهار موقعك على الخريطة أثناء الجولة."})[l];
+ const receptionCopy={
+  fr:["Votre accueil BAHJA BIKE","Bienvenue à Marrakech","Écoutez le message de bienvenue. Votre aventure commencera juste après.","Message d’accueil · enregistrement actuellement disponible en anglais.","Le bouton de départ apparaîtra à la fin du message.","← Retour","ALLONS-Y"],
+  en:["Your BAHJA BIKE welcome","Welcome to Marrakech","Listen to your welcome message. Your journey begins right after.","Welcome narration · English recording currently available.","The journey button will appear after the welcome message ends.","← Back","LET’S GO"],
+  es:["Tu bienvenida BAHJA BIKE","Bienvenido a Marrakech","Escucha el mensaje de bienvenida. Tu viaje comenzará justo después.","Mensaje de bienvenida · grabación actualmente disponible en inglés.","El botón aparecerá cuando termine el mensaje.","← Volver","¡VAMOS!"],
+  nl:["Je BAHJA BIKE-welkom","Welkom in Marrakech","Luister naar het welkomstbericht. Daarna begint je reis.","Welkomstbericht · momenteel beschikbaar in het Engels.","De startknop verschijnt zodra het bericht is afgelopen.","← Terug","LATEN WE GAAN"],
+  it:["Il tuo benvenuto BAHJA BIKE","Benvenuto a Marrakech","Ascolta il messaggio di benvenuto. Il viaggio inizierà subito dopo.","Messaggio di benvenuto · registrazione attualmente disponibile in inglese.","Il pulsante apparirà al termine del messaggio.","← Indietro","SI PARTE"],
+  ar:["رسالة الترحيب من BAHJA BIKE","مرحباً بك في مراكش","استمع إلى رسالة الترحيب. بعد انتهائها سيظهر زر الانطلاق.","رسالة الترحيب باللغة العربية جاهزة.","سيظهر زر «لننطلق» بعد انتهاء رسالة الترحيب.","← العودة","لننطلق"]
+ }[l];
+ $("receptionKicker").textContent=receptionCopy[0];$("receptionTitle").textContent=receptionCopy[1];$("receptionCopy").textContent=receptionCopy[2];$("audioLanguageNote").textContent=receptionCopy[3];$("receptionNote").textContent=receptionCopy[4];$("backToWelcome").textContent=receptionCopy[5];$("launchLabel").textContent=receptionCopy[6];
+ const labels={fr:["Distance parcourue","Restant (approx.)","Progression","Rejouer l’accueil","Pause audio","Reprendre audio","Pour votre sécurité, arrêtez-vous avant d’utiliser le téléphone. La précision GPS peut varier."],en:["Distance covered","Remaining (approx.)","Route progress","Replay welcome","Pause audio","Resume audio","For your safety, stop your bicycle before using the phone. GPS accuracy may vary."],es:["Distancia recorrida","Restante (aprox.)","Progreso","Repetir bienvenida","Pausar audio","Reanudar audio","Por seguridad, detén la bicicleta antes de usar el teléfono. La precisión GPS puede variar."],nl:["Afgelegde afstand","Resterend (schatting)","Routevoortgang","Welkom opnieuw afspelen","Audio pauzeren","Audio hervatten","Stop voor je veiligheid voordat je je telefoon gebruikt. GPS-nauwkeurigheid kan variëren."],it:["Distanza percorsa","Rimanente (circa)","Avanzamento","Ripeti il benvenuto","Pausa audio","Riprendi audio","Per sicurezza, ferma la bicicletta prima di usare il telefono. La precisione GPS può variare."],ar:["المسافة المقطوعة","المتبقي (تقريباً)","تقدم الجولة","إعادة الترحيب","إيقاف الصوت مؤقتاً","استئناف الصوت","حفاظاً على سلامتك، توقف عن قيادة الدراجة قبل استخدام الهاتف. قد تختلف دقة GPS."]};const z=labels[l];["distanceLabel","remainingLabel","stopsLabel","replayAudio","pauseAudio","safetyNote"].forEach((id,i)=>{if(i<3)$(id).textContent=z[i];else if(i===3)$(id).textContent="↻ "+z[i];else if(i===4)$(id).textContent="Ⅱ "+z[i];else $(id).textContent=z[i];});
+  $("bahiaTitle").textContent=(l==="ar"?"قصر الباهية · Palais de la Bahia":"Bahia Palace · قصر الباهية");
+  $("bahiaState").textContent=x.bahiaWaiting||"Waiting for arrival";
+  $("bahiaAudioHint").textContent=BAHIA.audio[l]?(l==="ar"?"التعليق العربي لقصر الباهية جاهز وسيعمل تلقائياً عند الوصول.":"English palace commentary is ready. It will play automatically when GPS confirms arrival within 45 metres."):(l==="ar"?"التسجيل غير متوفر بهذه اللغة حالياً.":"The palace recording is currently available in English only. Choose English to test automatic playback.");
+  $("replayLandmark").textContent=x.bahiaReplay||"↻ Replay landmark audio";$("replayLandmark").disabled=!(BAHIA.audio[l]||JEMAA.audio[l]);
+  $("testGeofence").textContent=x.test||"Simulate GPS test";
+  $("jemaaTitle").textContent=(l==="ar"?"ساحة جامع الفناء · Jemaa el-Fna Square":"Jemaa el-Fna Square · ساحة جامع الفناء");
+  $("jemaaState").textContent=(l==="ar"?"بانتظار الوصول إلى ساحة جامع الفناء":"Waiting for Jemaa el-Fna");
+  $("jemaaAudioHint").textContent=(l==="ar"?"التسجيل متوفر حالياً باللغة الإنجليزية فقط. اختر الإنجليزية للاستماع إليه.":"English square commentary is ready. It will play automatically when GPS confirms arrival within 55 metres.");
+  $("replayJemaa").textContent=(l==="ar"?"↻ إعادة تسجيل جامع الفناء":"↻ Replay Jemaa el-Fna audio");
+  $("testJemaa").textContent=(l==="ar"?"اختبار GPS تجريبي":"Simulate Jemaa GPS test");
+}
+Object.keys(T).forEach(l=>{let b=document.createElement("button");b.textContent=T[l].name;b.dataset.lang=l;b.onclick=()=>choose(l);$("languages").appendChild(b)});
+function initMap(){
+  if(map)return true;
+  if(typeof L==="undefined"){
+    $("map").innerHTML='<div style="padding:18px;text-align:center;color:#805d21">Map library is unavailable. GPS tracking and audio test can still continue.</div>';
+    return false;
+  }
+  try{
+    map=L.map("map").setView([31.6258,-7.9892],13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);
+    marker=L.marker([31.6258,-7.9892]).addTo(map).bindPopup("BAHJA BIKE");
+    return true;
+  }catch(error){
+    console.error("Map initialization failed:",error);
+    $("map").innerHTML='<div style="padding:18px;text-align:center;color:#805d21">The map could not load. GPS and audio functions remain available.</div>';
+    map=null; marker=null; return false;
+  }
+}
+
+let routeLayer=null, waypointLayer=null, engineRouteLayer=null;
+let approachLayer=null, approachTargetLayer=null, approachActive=false, tourNavigationActive=false, approachGeometry=[], approachSteps=[], approachMeters=[], lastApproachAnnouncedStep=-1, navigationFollow=false;
+let engineSteps=[], engineGeometry=[], liveDirectionsEnabled=false, lastSpokenEngineStep=-1;
+let offRouteFixCount=0, riderOffRoute=false;
+async function loadRoute(){
+  try{
+    const response=await fetch("./route.json");
+    if(!response.ok) throw new Error("route");
+    const data=await response.json(); routeData=data;
+    routeLayer=L.polyline(data.track,{color:"#d18a27",weight:5,opacity:.92}).addTo(map);
+    waypointLayer=L.layerGroup().addTo(map);
+    data.waypoints.forEach((w,i)=>{
+      const desc=(w.descriptions||{})[lang]||(w.descriptions||{}).fr||(w.descriptions||{}).ar||"";
+      let html=`<div style="min-width:190px;max-width:260px"><b>${i+1}. ${escapeHtml(w.name)}</b>`;
+      if(w.image) html+=`<img src="${w.image}" alt="${escapeHtml(w.name)}" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;margin-top:7px">`;
+      if(desc) html+=`<p style="margin:7px 0">${escapeHtml(desc)}</p>`;
+      if(w.audio_enabled!==false && w.audio && w.audio[lang]) html+=`<audio controls preload="none" src="${w.audio[lang]}" style="width:100%"></audio>`;
+      html+='</div>';
+      L.circleMarker([w.lat,w.lon],{radius:5,color:"#155c3b",fillColor:"#fff",fillOpacity:1,weight:2})
+       .bindPopup(html).addTo(waypointLayer);
+    });
+    const bahiaZone=L.circle([31.620843,-7.984129],{radius:45,color:"#d92332",weight:2,fillColor:"#d92332",fillOpacity:.10,dashArray:"6 6"}).bindPopup("قصر الباهية · نطاق التشغيل التلقائي 45 m").addTo(map);
+    if(lastPos) map.setView(lastPos,16); else map.fitBounds(routeLayer.getBounds(),{padding:[18,18]});
+    buildRouteTurns();
+    $("routeNote").textContent=`${data.name} · ${data.distance_km.toFixed(2)} km · ${data.waypoints.length} repères GPS`;
+    $("distanceLeft").textContent=data.distance_km.toFixed(2)+" km";$("waypointCount").textContent="0 / "+data.waypoints.length;
+  }catch(e){$("routeNote").textContent=T[lang].route;}
+}
+async function startRealBikeNavigation(){
+ const btn=$("startRealNav");
+ if(!routeData?.track?.length||!window.__bahjaRouteMeters){
+   $("navMain").textContent=lang==="ar"?"المسار الأصلي لم يكتمل تحميله بعد":"The saved route has not finished loading";
+   $("navDistance").textContent=lang==="ar"?"تحقق من اتصال الإنترنت ثم أعد المحاولة":"Check the connection and try again";
+   return;
+ }
+ btn.disabled=true;
+ $("navMain").textContent=lang==="ar"?"جارٍ تحديث موقع GPS قبل حساب الطريق…":"Refreshing GPS before calculating the route…";
+ try{
+   if(!navigator.geolocation) throw new Error("Geolocation is unavailable");
+   const freshPosition=await new Promise((resolve,reject)=>navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:true,timeout:20000,maximumAge:0}));
+   updatePosition(freshPosition);
+ }catch(gpsFailure){
+   btn.disabled=false;
+   $("navMain").textContent=lang==="ar"?"تعذر الحصول على موقع GPS حديث. تحقق من إذن الموقع وحاول مجدداً.":"Could not get a fresh GPS fix. Check location permission and try again.";
+   $("navDistance").textContent=String(gpsFailure?.message||"GPS unavailable");
+   return;
+ }
+ navigationFollow=true;
+ btn.disabled=true;
+ btn.textContent=lang==="ar"?"جارٍ حساب طريق الوصول إلى نقطة الانطلاق…":"Calculating route to the tour start…";
+ const tourStart=routeData.track[0];
+ const distanceToStart=metersBetween(lastPos,tourStart);
+ offRouteFixCount=0;riderOffRoute=false;lastAnnouncedTurn=-1;
+ $("offRouteNotice").style.display="none";
+ if(approachLayer){map.removeLayer(approachLayer);approachLayer=null;}
+ if(approachTargetLayer){map.removeLayer(approachTargetLayer);approachTargetLayer=null;}
+ if(distanceToStart<=55){
+   activateSavedTourRoute();
+   btn.disabled=false;
+   return;
+ }
+ try{
+   const response=await fetch("/.netlify/functions/bike-directions",{
+     method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({coordinates:[[lastPos[1],lastPos[0]],[tourStart[1],tourStart[0]]],language:lang})
+   });
+   const result=await response.json();
+   if(!response.ok) throw new Error(result.error||`Routing service HTTP ${response.status}`);
+   const feature=result.features?.[0];
+   const coords=feature?.geometry?.coordinates;
+   if(!Array.isArray(coords)||coords.length<2) throw new Error("No route geometry returned");
+   approachGeometry=coords.map(c=>[c[1],c[0]]);
+   approachSteps=feature.properties?.segments?.flatMap(segment=>segment.steps||[])||[];
+   approachMeters=[0];
+   for(let i=1;i<approachGeometry.length;i++) approachMeters[i]=approachMeters[i-1]+metersBetween(approachGeometry[i-1],approachGeometry[i]);
+   approachLayer=L.polyline(approachGeometry,{color:"#2878d0",weight:6,opacity:.95,dashArray:"10 8"}).addTo(map);
+   approachTargetLayer=L.circleMarker(tourStart,{radius:10,color:"#07543d",weight:3,fillColor:"#f5cf59",fillOpacity:1}).bindPopup(lang==="ar"?"نقطة انطلاق جولة BAHJA BIKE":"BAHJA BIKE tour starting point").addTo(map);
+   approachActive=true;
+   lastApproachAnnouncedStep=-1;
+   liveDirectionsEnabled=false;engineSteps=[];engineGeometry=[];
+   map.fitBounds(approachLayer.getBounds(),{padding:[35,35]});
+   $("navGuidance").classList.add("api-active");
+   $("navArrow").textContent="➤";
+   $("navMain").textContent=lang==="ar"?"توجّه إلى نقطة انطلاق الجولة":"Navigate to the tour starting point";
+   $("navDistance").textContent=lang==="ar"?`تبعد نقطة الانطلاق ${Math.round(distanceToStart)} متر · الخط الأزرق المتقطع هو طريق الوصول`:`Tour start is ${Math.round(distanceToStart)} m away · follow the blue dashed line`;
+   btn.textContent=lang==="ar"?"إعادة حساب طريق الوصول":"Recalculate route to start";
+   updateApproachGuidance();
+ }catch(error){
+   console.error("Approach route failed",error);
+   approachActive=false;
+   $("navGuidance").classList.add("api-warning");
+   $("navArrow").textContent="!";
+   $("navMain").textContent=lang==="ar"?"تعذر حساب طريق الوصول":"Could not calculate the approach route";
+   $("navDistance").textContent=lang==="ar"?"تحقق من اتصال الإنترنت ومفتاح HeiGIT في Netlify ثم أعد المحاولة":"Check internet access and the HeiGIT_API_KEY Netlify environment variable, then retry.";
+   btn.textContent=lang==="ar"?"إعادة المحاولة":"Retry route to start";
+ }
+ btn.disabled=false;
+}
+function activateSavedTourRoute(){
+ approachActive=false;tourNavigationActive=true;navigationFollow=true;
+ if(approachLayer){map.removeLayer(approachLayer);approachLayer=null;}
+ if(approachTargetLayer){map.removeLayer(approachTargetLayer);approachTargetLayer=null;}
+ lastProgress=0;lastTrackIndex=0;lastAnnouncedTurn=-1;offRouteFixCount=0;riderOffRoute=false;
+ liveDirectionsEnabled=false;engineSteps=[];engineGeometry=[];lastSpokenEngineStep=-1;
+ $("offRouteNotice").style.display="none";$("navGuidance").classList.remove("api-warning");$("navGuidance").classList.add("api-active");
+ map.fitBounds(routeLayer.getBounds(),{padding:[35,35]});
+ $("navArrow").textContent="↑";
+ $("navMain").textContent=lang==="ar"?"وصلت إلى نقطة الانطلاق! اتبع المسار السياحي":"You have reached the tour start! Follow the saved tour route";
+ $("navDistance").textContent=lang==="ar"?"بدأ الآن توجيه جولة BAHJA BIKE":"BAHJA BIKE tour navigation is now active";
+ buildRouteTurns();
+ if(lastPos) updateRouteProgress(10);
+ speakManeuver(lang==="ar"?"وصلت إلى نقطة الانطلاق. نتمنى لك جولة ممتعة مع بهجة بايك.":"You have reached the tour start. Enjoy your BAHJA BIKE ride.");
+ $("startRealNav").textContent=lang==="ar"?"إعادة تشغيل الملاحة السياحية":"Restart tour navigation";
+}
+function updateApproachGuidance(){
+ if(!approachActive||!lastPos||!approachGeometry.length)return;
+ let best=Infinity,index=0;
+ approachGeometry.forEach((pt,i)=>{const d=metersBetween(lastPos,pt);if(d<best){best=d;index=i;}});
+ const remaining=Math.max(0,approachMeters[approachMeters.length-1]-approachMeters[index]);
+ const nextIndex=approachSteps.findIndex(step=>Array.isArray(step.way_points)&&step.way_points[1]>=index);
+ const next=nextIndex>=0?approachSteps[nextIndex]:null;
+ if(next){
+   const text=next.instruction|| (lang==="ar"?"تابع السير نحو نقطة الانطلاق":"Continue toward the tour start");
+   $("navArrow").textContent="➤";$("navMain").textContent=text;
+   const stepStart=approachMeters[Math.min(next.way_points[0],approachMeters.length-1)]||0;
+   const stepDistance=Math.max(0,(next.distance||0)-(approachMeters[index]-stepStart));
+   $("navDistance").textContent=(lang==="ar"?"المتبقي إلى الانعطاف: ":"Next manoeuvre in: ")+Math.round(stepDistance)+" m · "+(lang==="ar"?"إلى نقطة الانطلاق":"to tour start");
+   if(stepDistance<=55&&lastApproachAnnouncedStep!==nextIndex&&!landmarkPlaying){
+     lastApproachAnnouncedStep=nextIndex;
+     speakManeuver(text);
+   }
+ }else{
+   $("navMain").textContent=lang==="ar"?"واصل السير إلى نقطة الانطلاق":"Continue to the tour starting point";
+   $("navDistance").textContent=(lang==="ar"?"المسافة المتبقية: ":"Remaining: ")+Math.round(remaining)+" m";
+ }
+ if(metersBetween(lastPos,routeData.track[0])<=45){
+   activateSavedTourRoute();
+ }
+}
+
+function updateEngineGuidance(){
+ if(!liveDirectionsEnabled||!engineSteps.length||!engineGeometry.length||!lastPos)return false;
+ if(riderOffRoute){$("navArrow").textContent="!";$("navMain").textContent=lang==="ar"?"خرجت عن المسار الأصلي":"You are off the approved route";$("navDistance").textContent=lang==="ar"?"ارجع إلى الخط الذهبي؛ لن نوجّهك إلى طريق بديل":"Return to the gold saved line. No unapproved detour will be suggested.";return true;}
+ let nearest=Infinity,idx=0;
+ for(let i=0;i<engineGeometry.length;i++){const d=metersBetween(lastPos,engineGeometry[i]);if(d<nearest){nearest=d;idx=i;}}
+ let next=engineSteps.find((st,i)=>i>lastSpokenEngineStep&&st.endIndex>idx+2);
+ if(!next){$("navArrow").textContent="✓";$("navMain").textContent=lang==="ar"?"أنت قريب من نهاية المسار":"You are near the end of the route";$("navDistance").textContent="";return true;}
+ const rem=Math.max(0,metersBetween(lastPos,engineGeometry[Math.min(next.endIndex,engineGeometry.length-1)]));
+ const street=next.name?((lang==="ar"?" في ":" onto ")+next.name):"";
+ const translated=translateManeuver(next.type,next.instruction,street);
+ $("navArrow").textContent=translated.arrow;$("navMain").textContent=translated.text;
+ $("navDistance").textContent=rem<1000?Math.round(rem)+" m":(rem/1000).toFixed(1)+" km";
+ if(rem<=55&&lastSpokenEngineStep!==engineSteps.indexOf(next)&&!landmarkPlaying){lastSpokenEngineStep=engineSteps.indexOf(next);speakManeuver(translated.text);}
+ return true;
+}
+function translateManeuver(type,original,street){
+ const ar={0:"انعطف يساراً",1:"انعطف يميناً",2:"انعطف يساراً بقوة",3:"انعطف يميناً بقوة",4:"اتجه قليلاً إلى اليسار",5:"اتجه قليلاً إلى اليمين",6:"واصل السير إلى الأمام",7:"ادخل الدوار",8:"اخرج من الدوار",9:"قم بالدوران للعودة",10:"وصلت إلى وجهتك",11:"ابدأ السير",12:"ابقَ إلى اليسار",13:"ابقَ إلى اليمين"};
+ const en={0:"Turn left",1:"Turn right",2:"Turn sharp left",3:"Turn sharp right",4:"Keep slightly left",5:"Keep slightly right",6:"Continue straight",7:"Enter the roundabout",8:"Exit the roundabout",9:"Make a U-turn",10:"You have arrived",11:"Start riding",12:"Keep left",13:"Keep right"};
+ const es={0:"Gira a la izquierda",1:"Gira a la derecha",6:"Continúa recto",7:"Entra en la rotonda",8:"Sal de la rotonda",9:"Da la vuelta",10:"Has llegado"};
+ const fr={0:"Tournez à gauche",1:"Tournez à droite",6:"Continuez tout droit",7:"Entrez dans le rond-point",8:"Sortez du rond-point",9:"Faites demi-tour",10:"Vous êtes arrivé"};
+ const nl={0:"Sla linksaf",1:"Sla rechtsaf",6:"Rijd rechtdoor",7:"Neem de rotonde",8:"Verlaat de rotonde",9:"Keer om",10:"U bent aangekomen"};
+ const it={0:"Svolta a sinistra",1:"Svolta a destra",6:"Prosegui dritto",7:"Entra nella rotonda",8:"Esci dalla rotonda",9:"Fai inversione",10:"Sei arrivato"};
+ const dict={ar,en,es,fr,nl,it},fallback=lang==="ar"?ar[type]:en[type];
+ const text=(dict[lang]?.[type]||fallback||original)+(street||"");
+ const arrow=([0,2,4,12].includes(type)?"↰":([1,3,5,13].includes(type)?"↱":([7,8].includes(type)?"⟳":([9].includes(type)?"↶":"↑"))));
+ return {text,arrow};
+}
+function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","\'":"&#39;"}[c]));}
+function metersBetween(a,b){const R=6371000,rad=x=>x*Math.PI/180;const dLat=rad(b[0]-a[0]),dLon=rad(b[1]-a[1]);const q=Math.sin(dLat/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(q));}
+// Distance from a GPS point to a polyline, with a local metric projection per segment.
+function distanceToPolyline(point,line){
+ if(!line?.length)return Infinity;if(line.length===1)return metersBetween(point,line[0]);
+ const lat0=point[0]*Math.PI/180,cos=Math.cos(lat0),R=6371000;let best=Infinity;
+ for(let i=1;i<line.length;i++){
+  const ax=(line[i-1][1]-point[1])*Math.PI/180*R*cos, ay=(line[i-1][0]-point[0])*Math.PI/180*R;
+  const bx=(line[i][1]-point[1])*Math.PI/180*R*cos, by=(line[i][0]-point[0])*Math.PI/180*R;
+  const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;const t=len?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/len)):0;
+  best=Math.min(best,Math.hypot(ax+t*dx,ay+t*dy));
+ }
+ return best;
+}
+function sampledPolylineDeviation(source,target){
+ if(!source?.length||!target?.length)return Infinity;const stride=Math.max(1,Math.floor(source.length/120));let max=0;
+ for(let i=0;i<source.length;i+=stride)max=Math.max(max,distanceToPolyline(source[i],target));
+ if((source.length-1)%stride!==0)max=Math.max(max,distanceToPolyline(source[source.length-1],target));
+ return max;
+}
+
+// Turn-by-turn guidance is derived from the supplied route geometry (not guessed from straight-line bearings).
+let routeTurns=[],lastTrackIndex=0,lastAnnouncedTurn=-1;
+function bearing(a,b){const r=x=>x*Math.PI/180,la1=r(a[0]),la2=r(b[0]),dl=r(b[1]-a[1]);const y=Math.sin(dl)*Math.cos(la2),x=Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl);return (Math.atan2(y,x)*180/Math.PI+360)%360;}
+function signedAngle(a,b){return ((b-a+540)%360)-180;}
+function buildRouteTurns(){
+ routeTurns=[];if(!routeData?.track?.length)return;const pts=routeData.track,meters=[0];
+ for(let i=1;i<pts.length;i++)meters[i]=meters[i-1]+metersBetween(pts[i-1],pts[i]);
+ for(let i=2;i<pts.length-2;i++){
+   let p=i-1,n=i+1;while(p>0&&meters[i]-meters[p]<22)p--;while(n<pts.length-1&&meters[n]-meters[i]<22)n++;
+   const delta=signedAngle(bearing(pts[p],pts[i]),bearing(pts[i],pts[n]));
+   if(Math.abs(delta)>=38&&Math.abs(delta)<=155){
+     const prev=routeTurns[routeTurns.length-1];if(!prev||meters[i]-prev.distance>42)routeTurns.push({index:i,distance:meters[i],delta});
+   }
+ }
+ routeTurns.forEach((t,i)=>t.id=i);window.__bahjaRouteMeters=meters;
+ $('navMain').textContent=lang==='ar'?'اتبع المسار أمامك': 'Follow the route ahead';$('navDistance').textContent=lang==='ar'?'يتم توجيهك حسب المسار المحفوظ': 'Guidance follows the saved route';
+}
+function maneuverText(delta){const a=Math.abs(delta);if(a<55)return {ar:'تابع السير إلى الأمام',en:'Continue straight',es:'Continúa recto',fr:'Continuez tout droit',nl:'Rijd rechtdoor',it:'Prosegui dritto',arrow:'↑'};if(a>125)return {ar:delta>0?'انعطف للخلف يساراً':'انعطف للخلف يميناً',en:'Make a U-turn',es:'Da la vuelta',fr:'Faites demi-tour',nl:'Keer om',it:'Fai inversione a U',arrow:'↶'};const left=delta<0;return left?{ar:'انعطف يساراً',en:'Turn left',es:'Gira a la izquierda',fr:'Tournez à gauche',nl:'Sla linksaf',it:'Svolta a sinistra',arrow:'↰'}:{ar:'انعطف يميناً',en:'Turn right',es:'Gira a la derecha',fr:'Tournez à droite',nl:'Sla rechtsaf',it:'Svolta a destra',arrow:'↱'};}
+function speakManeuver(textToSay){if(!('speechSynthesis'in window)||!textToSay)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(textToSay);u.lang=({ar:'ar-MA',en:'en-US',fr:'fr-FR',es:'es-ES',nl:'nl-NL',it:'it-IT'})[lang]||'en-US';u.rate=.94;speechSynthesis.speak(u);}catch(e){console.warn('Navigation voice unavailable',e);}}
+function updateTurnGuidance(){
+ if(riderOffRoute){$("navArrow").textContent="!";$("navMain").textContent=lang==="ar"?"ابتعدت عن المسار الأصلي":"You are off the approved route";$("navDistance").textContent=lang==="ar"?"ارجع إلى الخط الذهبي فقط":"Return to the gold saved line only";return;}
+ if(updateEngineGuidance())return;
+ if(!routeData?.track?.length||!window.__bahjaRouteMeters)return;const idx=lastTrackIndex,meters=window.__bahjaRouteMeters;
+ let next=routeTurns.find(t=>t.index>idx+2);if(!next){$('navArrow').textContent='↑';$('navMain').textContent=lang==='ar'?'أكملت المسار تقريباً': 'You are near the end of the route';$('navDistance').textContent='';return;}
+ const remaining=Math.max(0,next.distance-meters[Math.min(idx,meters.length-1)]);const m=maneuverText(next.delta);$('navArrow').textContent=m.arrow;$('navMain').textContent=m[lang]||m.en;$('navDistance').textContent=remaining<1000?Math.round(remaining)+' m':(remaining/1000).toFixed(1)+' km';
+ if(remaining<=85&&remaining>=12&&lastAnnouncedTurn!==next.id&&!landmarkPlaying){lastAnnouncedTurn=next.id;speakManeuver(m[lang]||m.en);}
+}
+
+function updateRouteProgress(accuracy){
+ if(!routeData||!lastPos||!routeData.track?.length)return;
+ let best=Infinity,index=0;
+ routeData.track.forEach((pt,i)=>{const d=metersBetween(lastPos,pt);if(d<best){best=d;index=i;}});
+ const corridorDistance=distanceToPolyline(lastPos,routeData.track);
+ index=Math.max(lastTrackIndex,index);lastTrackIndex=index;const fraction=Math.max(lastProgress,index/(routeData.track.length-1));lastProgress=fraction;
+ const total=Number(routeData.distance_km)||8.421,done=total*fraction;
+ $("distanceDone").textContent=done.toFixed(2)+" km";$("distanceLeft").textContent=Math.max(0,total-done).toFixed(2)+" km";
+ $("waypointCount").textContent=Math.min(routeData.waypoints.length,Math.round(fraction*routeData.waypoints.length))+" / "+routeData.waypoints.length;
+ $("progressFill").style.width=(fraction*100).toFixed(1)+"%";
+ let near=null,nearD=Infinity;routeData.waypoints.forEach(w=>{const d=metersBetween(lastPos,[w.lat,w.lon]);if(d<nearD){nearD=d;near=w;}});
+ if(near)$("landmarkNotice").textContent=(lang==="ar"?"أقرب نقطة في المسار: ":lang==="fr"?"Point de passage le plus proche : ":lang==="es"?"Punto más cercano: ":lang==="nl"?"Dichtstbijzijnde punt: ":lang==="it"?"Punto più vicino: ":"Nearest route point: ")+near.name+" · "+Math.round(nearD)+" m";
+ // Require three consecutive accurate fixes before declaring off-route; clear only after
+ // the rider is genuinely back close to the saved line. No API request is made here.
+ if(Number.isFinite(accuracy)&&accuracy<=35&&corridorDistance>65)offRouteFixCount++;
+ else if(corridorDistance<40||!Number.isFinite(accuracy)||accuracy>35)offRouteFixCount=0;
+ if(offRouteFixCount>=3)riderOffRoute=true;
+ if(riderOffRoute&&corridorDistance<40&&accuracy<=35){riderOffRoute=false;offRouteFixCount=0;lastSpokenEngineStep=Math.max(-1,lastSpokenEngineStep);$("navGuidance").classList.toggle("api-active",liveDirectionsEnabled);}
+ $("offRouteNotice").style.display=riderOffRoute?"block":"none";
+ if(riderOffRoute){$("offRouteNotice").textContent=lang==="ar"?"تنبيه: ابتعدت عن المسار الأصلي. توقف في مكان آمن وارجع إلى الخط الذهبي على الخريطة. لن نقترح طريقاً بديلاً غير متحقق منه.":"Off route: stop somewhere safe and return to the gold saved line. No unverified detour will be suggested.";$("navGuidance").classList.add("api-warning");}
+ else $("navGuidance").classList.remove("api-warning");
+ updateTurnGuidance();
+}
+// Bahia Palace arrival test: 45 m entry radius, 70 m exit radius (hysteresis).
+// Add the supplied MP3 path for each language here when the recording is approved.
+const BAHIA={name:"قصر الباهية",lat:31.620843,lon:-7.984129,radius:45,exitRadius:70,stateId:"bahiaState",hintId:"bahiaAudioHint",audio:{en:"./audio/bahia-palace-en.mp3",ar:"./audio/bahia-palace-ar.mp3"}};
+// Jemaa el-Fna audio starts at the FIRST named route point inside the square (Place Djemaa el-Fna).
+// Coordinates match route.json waypoint #5 (zero-based index 4), not the square's broad center.
+// A compact 30 m entry geofence prevents the narration from starting before the cyclist reaches that point.
+const JEMAA={name:"ساحة جامع الفناء · النقطة الأولى",lat:31.62542,lon:-7.988905,radius:30,exitRadius:55,stateId:"jemaaState",hintId:"jemaaAudioHint",audio:{en:"./audio/jemaa-elfna-en.mp3",ar:"./audio/jemaa-elfna-ar.mp3"}};
+// Initialize the language UI only after landmark audio configurations exist.
+choose(T[lang]?lang:"fr");
+let bahiaInside=false,jemaaInside=false,lastLandmarkAudio=null;
+const landmarkQueue=[];let landmarkPlaying=false;const playedLandmarks=new Set();
+let landmarkSlideTimer=null,landmarkProgressTimer=null,activeLandmarkItem=null;
+function handleGeofence(place,isInside,setInside,accuracy){
+ if(!lastPos)return;
+ const distance=metersBetween(lastPos,[place.lat,place.lon]);
+ const goodFix=Number.isFinite(accuracy)&&accuracy<=45;
+ if(!isInside && distance<=place.radius && goodFix){
+   setInside(true);
+   $(place.stateId).textContent=(lang==="ar"?"وصلت إلى ":"Arrived at ")+place.name;
+   $(place.hintId).textContent=place.audio[lang]?(lang==="ar"?"التسجيل الصوتي جاهز.":"Landmark commentary is ready."):(lang==="ar"?"التسجيل غير متوفر باللغة المختارة حالياً.":"The recording is not available in the selected language yet.");
+   $("landmarkNotice").textContent=place.name+" · "+Math.round(distance)+" m";
+   const audioPath=place.audio[lang];
+   if(audioPath && !playedLandmarks.has(place.name)){
+     playedLandmarks.add(place.name); // one automatic playback per tour; leaving/re-entering never retriggers.
+     enqueueLandmark({name:place.name,src:audioPath,place});
+   }
+ } else if(isInside && distance>place.exitRadius){
+   setInside(false);
+   $(place.stateId).textContent=place===BAHIA?(T[lang].bahiaWaiting||"Waiting for Bahia Palace"):(lang==="ar"?"بانتظار الوصول إلى ساحة جامع الفناء":"Waiting for Jemaa el-Fna");
+ }
+}
+function updateBahiaGeofence(accuracy){handleGeofence(BAHIA,bahiaInside,v=>bahiaInside=v,accuracy);}
+function updateJemaaGeofence(accuracy){handleGeofence(JEMAA,jemaaInside,v=>jemaaInside=v,accuracy);}
+function enqueueLandmark(item){landmarkQueue.push(item);playNextLandmark();}
+const palaceSlides=[
+ {src:"./landmarks/bahia-01.jpg",caption:"قصر الباهية · الفناء الكبير"},
+ {src:"./landmarks/bahia-02.jpg",caption:"قصر الباهية · القاعات المزخرفة"},
+ {src:"./landmarks/bahia-03.jpg",caption:"قصر الباهية · فسيفساء الزليج"},
+ {src:"./landmarks/bahia-04.jpg",caption:"قصر الباهية · الحدائق الداخلية"},
+ {src:"./landmarks/bahia-05.jpg",caption:"قصر الباهية · نافورة وحدائق"},
+ {src:"./landmarks/bahia-06.jpg",caption:"قصر الباهية · الأروقة المغربية"},
+ {src:"./landmarks/bahia-07.jpg",caption:"قصر الباهية · ساحة الاستقبال"},
+ {src:"./landmarks/bahia-souk-01.jpg",caption:"بازار الباهية · Bahia Souk"}
+];
+function stopLandmarkShowcase(){
+ if(landmarkSlideTimer)clearInterval(landmarkSlideTimer);if(landmarkProgressTimer)clearInterval(landmarkProgressTimer);
+ landmarkSlideTimer=null;landmarkProgressTimer=null;$('landmarkShowcase').style.display='none';document.body.classList.remove('landmark-mode');
+}
+function startLandmarkShowcase(player){
+ if(!activeLandmarkItem || activeLandmarkItem.place!==BAHIA)return;
+ const box=$('landmarkShowcase'),img=$('landmarkImage'),cap=$('landmarkCaption'),sub=$('landmarkSubcaption');
+ box.style.display='flex';document.body.classList.add('landmark-mode');
+ const total=Math.max(1,player.duration||138);let idx=-1;
+ const update=()=>{
+   const t=player.currentTime||0;const split=total*.82;
+   const next=t>=split?7:Math.min(6,Math.floor((t/split)*7));
+   if(next!==idx){idx=next;img.src=palaceSlides[idx].src;cap.firstChild.nodeValue=palaceSlides[idx].caption;sub.textContent=idx===7?'صور مؤقتة لبازار الباهية':'اكتشف روعة العمارة المغربية';}
+   $('landmarkProgress').style.width=Math.min(100,(t/total)*100)+'%';
+ };
+ update();if(landmarkSlideTimer)clearInterval(landmarkSlideTimer);landmarkSlideTimer=setInterval(update,500);
+}
+function replayActiveLandmark(){if(!activeLandmarkItem)return;const a=$('tourPlayer');a.currentTime=0;a.play().then(()=>startLandmarkShowcase(a)).catch(()=>{});}
+$('landmarkReplay').addEventListener('click',replayActiveLandmark);
+function playNextLandmark(){
+ if(landmarkPlaying||!landmarkQueue.length)return;
+ landmarkPlaying=true;
+ const item=landmarkQueue.shift(),player=$("tourPlayer");lastLandmarkAudio=item.src;activeLandmarkItem=item;
+ $("welcomePlayer").pause();
+ player.pause();if('speechSynthesis' in window)speechSynthesis.cancel();player.src=item.src;player.load();player.currentTime=0;
+ player.play().then(()=>{
+   startLandmarkShowcase(player);
+   $("bahiaState").textContent=(lang==="ar"?"يتم تشغيل الدليل الصوتي: ":"Now playing: ")+item.name;
+   $("bahiaAudioHint").textContent=item.name;
+   $("replayLandmark").disabled=false;
+ }).catch(()=>{
+   $("bahiaAudioHint").textContent=(lang==="ar"?"تعذر التشغيل التلقائي. اضغط زر إعادة الاستماع.":"Automatic playback was blocked. Tap Replay landmark audio.");
+   $("replayLandmark").disabled=false;landmarkPlaying=false;
+ });
+}
+$("tourPlayer").addEventListener("ended",()=>{stopLandmarkShowcase();landmarkPlaying=false;activeLandmarkItem=null;playNextLandmark();});
+$("tourPlayer").addEventListener("pause",()=>{if(activeLandmarkItem && activeLandmarkItem.place===BAHIA && !$('tourPlayer').ended)stopLandmarkShowcase();});
+$("replayLandmark").addEventListener("click",()=>{
+ const src=lastLandmarkAudio;if(!src)return;
+ const player=$("tourPlayer");player.src=src;player.currentTime=0;activeLandmarkItem={name:BAHIA.name,src,place:BAHIA};player.play().then(()=>startLandmarkShowcase(player)).catch(()=>{});
+});
+$("testGeofence").addEventListener("click",()=>{
+ // Simulated arrival is only a UI/audio wiring test; it does not verify real GPS.
+ lastPos=[BAHIA.lat,BAHIA.lon];updateBahiaGeofence(5);
+ $("gpsStatus").textContent=(lang==="ar"?"اختبار تجريبي: تم محاكاة الوصول إلى نطاق 45 متراً.":"Simulation: entered the 45 m arrival zone.");
+});
+$("replayJemaa").addEventListener("click",()=>{
+ const src=JEMAA.audio[lang];if(!src)return;
+ const player=$("tourPlayer");player.pause();stopLandmarkShowcase();activeLandmarkItem={name:JEMAA.name,src,place:JEMAA};player.src=src;player.load();player.currentTime=0;player.play().catch(()=>{});
+ lastLandmarkAudio=src;
+});
+$("testJemaa").addEventListener("click",()=>{
+ // Simulated arrival is only a UI/audio wiring test; it does not verify real GPS.
+ lastPos=[JEMAA.lat,JEMAA.lon];updateJemaaGeofence(5);
+ $("gpsStatus").textContent=(lang==="ar"?"اختبار تجريبي: تم محاكاة الوصول إلى النقطة الأولى في ساحة جامع الفناء.":"Simulation: reached the first Jemaa el-Fna route point.");
+});
+function updatePosition(pos){
+  lastPos=[pos.coords.latitude,pos.coords.longitude];
+  updateBahiaGeofence(pos.coords.accuracy||999);
+  updateJemaaGeofence(pos.coords.accuracy||999);
+  if(approachActive) updateApproachGuidance(); else if(tourNavigationActive) updateRouteProgress(pos.coords.accuracy||999);
+  if(marker) marker.setLatLng(lastPos);
+  if(navigationFollow&&map&&(approachActive||tourNavigationActive)){
+    const center=map.getCenter();
+    if(metersBetween(lastPos,[center.lat,center.lng])>35) map.panTo(lastPos,{animate:true,duration:.35});
+  }
+  $("gpsStatus").className="status gps-ok";
+  $("gpsStatus").textContent=`GPS: ${pos.coords.accuracy.toFixed(0)} m · ${lastPos[0].toFixed(5)}, ${lastPos[1].toFixed(5)}`;
+}
+function gpsError(err){
+  const x=T[lang]; let message=x.gpsDenied;
+  if(err && err.code===1) message=x.gpsPermission;
+  else if(err && err.code===2) message=x.gpsUnavailable;
+  else if(err && err.code===3) message=x.gpsTimeout;
+  $("gpsStatus").className="status gps-error";
+  $("gpsStatus").textContent=message;
+}
+function locate(){
+  if(!map){initMap();}
+  if(!navigator.geolocation){gpsError({code:2});return;}
+  const btn=$("locate"); btn.disabled=true;
+  $("gpsStatus").className="status";
+  $("gpsStatus").textContent=T[lang].gpsSearching;
+  navigator.geolocation.getCurrentPosition(pos=>{
+    updatePosition(pos); map.setView(lastPos,17); btn.disabled=false;
+  },err=>{gpsError(err);btn.disabled=false;},{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+function recenter(){
+  if(lastPos && map){map.setView(lastPos,17);return;}
+  locate();
+}
+
+const WELCOME_SLIDES=[
+ {name:'Jardin Majorelle-style garden · Marrakech',src:"./welcome-photos/IMG_1554.jpeg"},
+ {name:'Jemaa el-Fna · sunset',src:"./welcome-photos/IMG_1555.jpeg"},
+ {name:'Marrakech Medina · red streets',src:"./welcome-photos/IMG_1556.jpeg"},
+ {name:'Traditional Medina archway',src:"./welcome-photos/IMG_1557.jpeg"},
+ {name:'Moroccan palace architecture',src:"./welcome-photos/IMG_1565.jpeg"},
+ {name:'Bahia Palace · courtyard',src:"./welcome-photos/IMG_1570.jpeg"},
+ {name:'Bahia Palace · decorated interior',src:"./welcome-photos/IMG_1571.jpeg"},
+ {name:'Bahia Palace · grand courtyard',src:"./welcome-photos/IMG_1572.jpeg"},
+ {name:'Bahia Palace · zellige and carved ceiling',src:"./welcome-photos/IMG_1573.jpeg"},
+ {name:'Bahia Palace · garden courtyard',src:"./welcome-photos/IMG_1574.jpeg"},
+ {name:'Marrakech · palace garden',src:"./welcome-photos/IMG_1575.jpeg"},
+ {name:'Bahia Palace · architecture',src:"./welcome-photos/IMG_1576.jpeg"},
+ {name:'Marrakech · LOVE sign',src:"./welcome-photos/IMG_1578.jpeg"},
+ {name:'Jemaa el-Fna · evening atmosphere',src:"./welcome-photos/IMG_1757.jpeg"},
+ {name:'Koutoubia Mosque · Marrakech',src:"./welcome-photos/IMG_1758.jpeg"},
+ {name:'Marrakech souk · traditional lanterns',src:"./welcome-photos/IMG_1759.jpeg"}
+];
+let welcomeSlideIndex=-1,welcomeFront="A";
+function setWelcomeSlide(index){
+ const a=$("welcomeSlideA"),b=$("welcomeSlideB"),caption=$("welcomeSlideCaption");
+ if(!a||!b||index<0||index>=WELCOME_SLIDES.length||index===welcomeSlideIndex)return;
+ welcomeSlideIndex=index;
+ const target=welcomeFront==="A"?b:a;
+ const other=welcomeFront==="A"?a:b;
+ target.onload=()=>{target.classList.add("active");other.classList.remove("active");welcomeFront=welcomeFront==="A"?"B":"A";};
+ target.onerror=()=>{target.onerror=null;target.src="./hero-koutoubia-bahja.jpeg";};
+ target.alt=WELCOME_SLIDES[index].name;
+ target.src=WELCOME_SLIDES[index].src;
+ caption.textContent=WELCOME_SLIDES[index].name+" · Marrakech";
+}
+function syncWelcomeSlideshow(){
+ const audio=$("welcomePlayer");
+ if(!audio||!Number.isFinite(audio.duration)||audio.duration<=0)return;
+ const idx=Math.min(WELCOME_SLIDES.length-1,Math.floor((audio.currentTime/audio.duration)*WELCOME_SLIDES.length));
+ setWelcomeSlide(idx);
+}
+function prepareWelcomeSlideshow(){
+ welcomeSlideIndex=-1;welcomeFront="A";
+ $("welcomeSlideA").classList.remove("active");$("welcomeSlideB").classList.remove("active");
+ setWelcomeSlide(0);
+ // Warm the next photographs while the narration is starting.
+ WELCOME_SLIDES.forEach((s,i)=>{if(i===0)return;const im=new Image();im.src=s.src;});
+}
+
+function showReception(){
+ $("welcome").style.display="none";
+ $("mapPanel").style.display="none";$("helpPanel").style.display="none";
+ $("reception").style.display="block";
+ $("launchTour").style.display="none";$("launchLabel").style.display="none";
+ $("receptionNote").style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+ prepareWelcomeSlideshow();
+ const audio=$("welcomePlayer");audio.pause();audio.currentTime=0;
+ audio.play().catch(()=>{
+   $("receptionNote").textContent=lang==="ar"?"اضغط تشغيل للاستماع إلى رسالة الترحيب. سيظهر زر «لننطلق» بعد انتهاء التسجيل.":"Press Play to hear the welcome message. The journey button will appear when it finishes.";
+ });
+}
+function openRouteAfterWelcome(){
+ tourNavigationActive=false;approachActive=false;playedLandmarks.clear();bahiaInside=false;jemaaInside=false;lastProgress=0;lastTrackIndex=0;lastAnnouncedTurn=-1;routeTurns=[];offRouteFixCount=0;riderOffRoute=false;
+ $("reception").style.display="none";
+ $("mapPanel").style.display="block";$("helpPanel").style.display="block";
+ const tour=TOUR_OPTIONS[selectedTour];
+ const tourLabel={ar:`الجولة المختارة: ${tour.label}`,fr:`Circuit choisi : ${tour.minutes} min`,en:`Selected tour: ${tour.minutes} minutes`,es:`Ruta elegida: ${tour.minutes} minutos`,nl:`Gekozen tour: ${tour.minutes} minuten`,it:`Tour scelto: ${tour.minutes} minuti`};
+ $("mapTitle").textContent=(tourLabel[lang]||tourLabel.en);
+ const mapReady=initMap();
+ if(mapReady){setTimeout(()=>{try{map.invalidateSize();loadRoute();}catch(err){console.error("Route display error:",err);}},180);}
+ else $("routeNote").textContent="Map could not load. GPS and audio test are still available.";
+ if(navigator.geolocation){
+   if(watchId!==null)navigator.geolocation.clearWatch(watchId);
+   watchId=navigator.geolocation.watchPosition(updatePosition,gpsError,{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+   locate();
+ }else gpsError({code:2});
+}
+$("startRealNav").addEventListener("click",startRealBikeNavigation);
+$("start").addEventListener("click",()=>{enableScreenWakeLock();document.body.classList.remove("home-screen");showReception();});
+$("welcomePlayer").addEventListener("timeupdate",syncWelcomeSlideshow);
+$("welcomePlayer").addEventListener("seeked",syncWelcomeSlideshow);
+$("welcomePlayer").addEventListener("ended",()=>{
+ $("welcomeSlideshow").style.display="none";
+ $("receptionNote").style.display="none";
+ $("launchTour").style.display="block";
+ $("launchLabel").style.display="block";
+});
+$("launchTour").addEventListener("click",()=>{
+ $("launchTour").disabled=true;
+ try{ $("welcomePlayer").pause(); openRouteAfterWelcome(); }
+ catch(err){console.error("Could not open route:",err);$("receptionNote").textContent="Please reload and try again.";}
+ finally{$("launchTour").disabled=false;}
+});
+$("backToWelcome").addEventListener("click",()=>{
+ $("welcomePlayer").pause();$("welcomePlayer").currentTime=0;
+ $("welcomeSlideshow").style.display="block";
+ $("reception").style.display="none";$("welcome").style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+});
+$("locate").addEventListener("click",locate);$("recenter").addEventListener("click",recenter);
+$("homeButton").addEventListener("click",()=>{
+  stopLandmarkShowcase();$('tourPlayer').pause();
+  const audio=$("welcomePlayer");audio.pause();audio.currentTime=0;
+  if(watchId!==null && navigator.geolocation){navigator.geolocation.clearWatch(watchId);watchId=null;}
+  $("mapPanel").style.display="none";$("helpPanel").style.display="none";$("welcome").style.display="block";
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+$("replayAudio").addEventListener("click",()=>{const a=$("tourPlayer");a.currentTime=0;a.play().catch(()=>{$("landmarkNotice").textContent="Audio ready. Press Play in the audio player.";});});
+$("pauseAudio").addEventListener("click",()=>{const a=$("tourPlayer");if(a.paused){a.play().catch(()=>{});$("pauseAudio").textContent="Ⅱ Pause audio";}else{a.pause();$("pauseAudio").textContent="▶ Resume audio";}});
+$("welcomePlayer").addEventListener("play",()=>{if(!$("tourPlayer").paused)$("tourPlayer").pause();});
+$("tourPlayer").addEventListener("play",()=>{if(!$("welcomePlayer").paused)$("welcomePlayer").pause();});
+$("homeButton").addEventListener("click",()=>{const a=$("tourPlayer");a.pause();a.currentTime=0;});
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).catch(err=>console.warn("BAHJA BIKE service worker registration failed",err)));
+</script>
+</body></html>
