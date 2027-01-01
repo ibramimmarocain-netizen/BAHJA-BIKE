@@ -502,24 +502,47 @@ function updateTurnGuidance(){
  if(remaining<=85&&remaining>=12&&lastAnnouncedTurn!==next.id&&!landmarkPlaying){lastAnnouncedTurn=next.id;speakManeuver(m[lang]||m.en);}
 }
 
+// Project GPS onto nearby route segments instead of snapping to the nearest vertex
+// anywhere on the route. This reduces false progress jumps at crossings and loops.
+function nearestRoutePosition(point,line,meters,fromIndex){
+ if(!line?.length||line.length<2)return {distance:Infinity,index:0,along:0};
+ const lat0=point[0]*Math.PI/180,cos=Math.cos(lat0),R=6371000;
+ const start=Math.max(0,(Number.isInteger(fromIndex)?fromIndex:0)-3);
+ const end=Math.min(line.length-2,(Number.isInteger(fromIndex)?fromIndex:0)+24);
+ let best=Infinity,bestIndex=start,bestAlong=meters?.[start]||0;
+ for(let i=start;i<=end;i++){
+  const a=line[i],b=line[i+1];
+  const ax=(a[1]-point[1])*Math.PI/180*R*cos,ay=(a[0]-point[0])*Math.PI/180*R;
+  const bx=(b[1]-point[1])*Math.PI/180*R*cos,by=(b[0]-point[0])*Math.PI/180*R;
+  const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;
+  const t=len?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/len)):0;
+  const d=Math.hypot(ax+t*dx,ay+t*dy);
+  if(d<best){best=d;bestIndex=i;bestAlong=(meters?.[i]||0)+Math.sqrt(len)*t;}
+ }
+ return {distance:best,index:bestIndex,along:bestAlong};
+}
 function updateRouteProgress(accuracy){
- if(!routeData||!lastPos||!routeData.track?.length)return;
- let best=Infinity,index=0;
- routeData.track.forEach((pt,i)=>{const d=metersBetween(lastPos,pt);if(d<best){best=d;index=i;}});
+ if(!routeData||!lastPos||!routeData.track?.length||!window.__bahjaRouteMeters)return;
+ const meters=window.__bahjaRouteMeters;
+ const nearest=nearestRoutePosition(lastPos,routeData.track,meters,lastTrackIndex);
  const corridorDistance=distanceToPolyline(lastPos,routeData.track);
- index=Math.max(lastTrackIndex,index);lastTrackIndex=index;const fraction=Math.max(lastProgress,index/(routeData.track.length-1));lastProgress=fraction;
- const total=Number(routeData.distance_km)||8.421,done=total*fraction;
+ // Progress is measured in metres along the actual GPX line, not by vertex count.
+ // It can never rewind because of normal GPS drift.
+ lastTrackIndex=Math.max(lastTrackIndex,nearest.index);
+ const totalMeters=meters[meters.length-1]||Number(routeData.distance_km)*1000||8421;
+ const along=Math.max(lastProgress*totalMeters,nearest.along);
+ const fraction=Math.max(lastProgress,Math.min(1,along/totalMeters));lastProgress=fraction;
+ const total=Number(routeData.distance_km)||totalMeters/1000,done=total*fraction;
  $("distanceDone").textContent=done.toFixed(2)+" km";$("distanceLeft").textContent=Math.max(0,total-done).toFixed(2)+" km";
  $("waypointCount").textContent=Math.min(routeData.waypoints.length,Math.round(fraction*routeData.waypoints.length))+" / "+routeData.waypoints.length;
  $("progressFill").style.width=(fraction*100).toFixed(1)+"%";
  let near=null,nearD=Infinity;routeData.waypoints.forEach(w=>{const d=metersBetween(lastPos,[w.lat,w.lon]);if(d<nearD){nearD=d;near=w;}});
  if(near)$("landmarkNotice").textContent=(lang==="ar"?"أقرب نقطة في المسار: ":lang==="fr"?"Point de passage le plus proche : ":lang==="es"?"Punto más cercano: ":lang==="nl"?"Dichtstbijzijnde punt: ":lang==="it"?"Punto più vicino: ":"Nearest route point: ")+near.name+" · "+Math.round(nearD)+" m";
- // Require three consecutive accurate fixes before declaring off-route; clear only after
- // the rider is genuinely back close to the saved line. No API request is made here.
+ // Require three consecutive accurate fixes before declaring off-route.
  if(Number.isFinite(accuracy)&&accuracy<=35&&corridorDistance>65)offRouteFixCount++;
  else if(corridorDistance<40||!Number.isFinite(accuracy)||accuracy>35)offRouteFixCount=0;
  if(offRouteFixCount>=3)riderOffRoute=true;
- if(riderOffRoute&&corridorDistance<40&&accuracy<=35){riderOffRoute=false;offRouteFixCount=0;lastSpokenEngineStep=Math.max(-1,lastSpokenEngineStep);$("navGuidance").classList.toggle("api-active",liveDirectionsEnabled);}
+ if(riderOffRoute&&corridorDistance<40&&accuracy<=35){riderOffRoute=false;offRouteFixCount=0;$("navGuidance").classList.toggle("api-active",liveDirectionsEnabled);}
  $("offRouteNotice").style.display=riderOffRoute?"block":"none";
  if(riderOffRoute){$("offRouteNotice").textContent=lang==="ar"?"تنبيه: ابتعدت عن المسار الأصلي. توقف في مكان آمن وارجع إلى الخط الذهبي على الخريطة. لن نقترح طريقاً بديلاً غير متحقق منه.":"Off route: stop somewhere safe and return to the gold saved line. No unverified detour will be suggested.";$("navGuidance").classList.add("api-warning");}
  else $("navGuidance").classList.remove("api-warning");
