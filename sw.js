@@ -36,7 +36,20 @@ const CORE = [
   "./landmarks/bahia-07.jpg", "./landmarks/bahia-souk-01.jpg"
 ];
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE).then(async cache => {
+      // Cache core files independently: one optional/missing photo must not
+      // prevent the whole app shell from being installed for offline use.
+      await Promise.allSettled([...new Set(CORE)].map(async asset => {
+        try {
+          const response = await fetch(asset, { cache: "reload" });
+          if (response.ok) await cache.put(asset, response);
+        } catch (error) {
+          console.warn("BAHJA BIKE: offline asset not cached", asset, error);
+        }
+      }));
+    }).then(() => self.skipWaiting())
+  );
 });
 self.addEventListener("activate", event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim()));
